@@ -39,6 +39,11 @@ const ScrollDecoding = ({ addScore }) => {
     const wordsWithUserType = scrollWords.filter(word => word.userType !== null);
     totalCount = wordsWithUserType.length;
 
+    if (totalCount === 0) {
+      setResultMessage("Please classify some words before decoding the scroll!");
+      return;
+    }
+
     wordsWithUserType.forEach(word => {
       if (word.userType === word.type) {
         correctCount++;
@@ -50,20 +55,21 @@ const ScrollDecoding = ({ addScore }) => {
         setResultMessage(`Excellent! You correctly identified the emotions of ${correctCount} out of ${totalCount} words. You're a true emotion detective!`);
         addScore(100);
     } else if (score > 0.5) {
-        setResultMessage(`Good effort! You correctly identified ${correctCount} words. Keep practicing to improve your skills.`);
+        setResultMessage(`Good effort! You correctly identified ${correctCount} out of ${totalCount} words. Keep practicing to improve your skills.`);
         addScore(50);
     } else {
-        setResultMessage("Hmm, the scroll's magic is still a mystery. Try again!");
+        setResultMessage(`Hmm, you got ${correctCount} out of ${totalCount} words correct. The scroll's magic is still a mystery. Try again!`);
     }
   };
 
   const resetScroll = () => {
     setScrollWords(scrollWords.map(word => ({ ...word, userType: null })));
     setResultMessage('');
+    setSelectedWordIndex(null);
   };
 
   return (
-    <section id="class2" className="content-section">
+    <section id="class2" className="content-section active">
       <h2 className="section-title">📜 Ancient Scroll Decoding</h2>
       <div className="game-area">
         <div style={{ textAlign: 'center' }}>
@@ -87,17 +93,44 @@ const ScrollDecoding = ({ addScore }) => {
         </div>
         <div style={{ textAlign: 'center', margin: '20px 0' }}>
           <p style={{ fontSize: '1.1rem', color: 'var(--ink-black)', marginBottom: '15px' }}>
-            Click the emotional category for the highlighted word:
+            {selectedWordIndex !== null 
+              ? `Click the emotional category for "${scrollWords[selectedWordIndex].text}":`
+              : 'Click on a word above to classify its emotion:'
+            }
           </p>
-          <button className="magical-button" onClick={() => handleSetEmotion('positive')}>💚 Positive</button>
-          <button className="magical-button" onClick={() => handleSetEmotion('negative')}>❤️ Negative</button>
-          <button className="magical-button" onClick={() => handleSetEmotion('neutral')}>🤍 Neutral</button>
+          <button 
+            className="magical-button" 
+            onClick={() => handleSetEmotion('positive')}
+            disabled={selectedWordIndex === null}
+          >
+            💚 Positive
+          </button>
+          <button 
+            className="magical-button" 
+            onClick={() => handleSetEmotion('negative')}
+            disabled={selectedWordIndex === null}
+          >
+            ❤️ Negative
+          </button>
+          <button 
+            className="magical-button" 
+            onClick={() => handleSetEmotion('neutral')}
+            disabled={selectedWordIndex === null}
+          >
+            🤍 Neutral
+          </button>
         </div>
         <div style={{ textAlign: 'center' }}>
           <button className="magical-button" onClick={decodeScroll}>🔍 Decode Scroll Magic!</button>
           <button className="magical-button" onClick={resetScroll}>🔄 Reset Scroll</button>
         </div>
-        {resultMessage && <div className="result-container" style={{ display: 'block' }}>{resultMessage}</div>}
+        {resultMessage && (
+          <div className="result-container" style={{ display: 'block', marginTop: '20px' }}>
+            <p style={{ textAlign: 'center', fontSize: '1.1rem', color: 'var(--deep-crimson)' }}>
+              {resultMessage}
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );

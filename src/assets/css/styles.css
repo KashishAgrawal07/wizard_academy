@@ -21,10 +21,16 @@
 
 body {
     font-family: 'Crimson Text', serif;
-    background: linear-gradient(135deg, var(--night-sky) 0%, var(--mystical-blue) 50%, var(--magical-purple) 100%);
+   
+    background-image: url('../images/bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     min-height: 100vh;
     overflow-x: hidden;
     position: relative;
+    background-color: var(--night-sky); /* Fallback color */
 }
 
 .stars {

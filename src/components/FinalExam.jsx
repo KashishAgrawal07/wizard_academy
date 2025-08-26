@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import '../assets/css/styles.css';
-import headmasterImage from '../assets/images/wizard-headmaster.png'; // Make sure you have this image
+import headmasterImage from '../assets/images/wizard-headmaster.png'; 
+import Certificate from './Certificate'
 
 const FinalExam = ({ addScore }) => {
   const [examResults, setExamResults] = useState({});
   const [examSubmitted, setExamSubmitted] = useState(false);
+  const [studentName, setStudentName] = useState('');
 
   const examQuestions = [
     {
@@ -32,20 +34,33 @@ const FinalExam = ({ addScore }) => {
   };
 
   const submitExam = () => {
-    let correctAnswers = 0;
-    examQuestions.forEach(q => {
-      if (examResults[q.id] === q.answer) {
-        correctAnswers++;
-      }
-    });
+    const name = prompt("Congratulations! Please enter your name for the certificate:");
+    if (name && name.trim() !== '') {
+      setStudentName(name.trim());
+      
+      let correctAnswers = 0;
+      examQuestions.forEach(q => {
+        if (examResults[q.id] === q.answer) {
+          correctAnswers++;
+        }
+      });
 
-    const finalScore = (correctAnswers / examQuestions.length) * 100;
-    addScore(finalScore);
-    setExamSubmitted(true);
+      const finalScore = (correctAnswers / examQuestions.length) * 100;
+      addScore(finalScore);
+      setExamSubmitted(true);
+    }
   };
 
+  const resetExam = () => {
+    setExamResults({});
+    setExamSubmitted(false);
+    setStudentName('');
+  };
+
+  const allQuestionsAnswered = Object.keys(examResults).length === examQuestions.length;
+
   return (
-    <section id="exam" className="content-section">
+    <section id="exam" className="content-section active">
       <h2 className="section-title">🎓 Grand Wizard Examination</h2>
       <div className="game-area">
         {!examSubmitted ? (
@@ -65,20 +80,38 @@ const FinalExam = ({ addScore }) => {
                     <p><strong>Message {q.id}:</strong> "{q.message}"</p>
                     <div>
                       <button
-                        className={`magical-button ${examResults[q.id] === 'positive' ? 'active' : ''}`}
+                        className={`magical-button ${examResults[q.id] === 'positive' ? 'selected' : ''}`}
                         onClick={() => handleAnswer(q.id, 'positive')}
+                        style={{
+                          backgroundColor: examResults[q.id] === 'positive' ? '#4CAF50' : '',
+                          color: examResults[q.id] === 'positive' ? 'white' : '',
+                          transform: examResults[q.id] === 'positive' ? 'scale(1.05)' : 'scale(1)',
+                          boxShadow: examResults[q.id] === 'positive' ? '0 4px 8px rgba(76, 175, 80, 0.3)' : ''
+                        }}
                       >
                         😊 Positive
                       </button>
                       <button
-                        className={`magical-button ${examResults[q.id] === 'negative' ? 'active' : ''}`}
+                        className={`magical-button ${examResults[q.id] === 'negative' ? 'selected' : ''}`}
                         onClick={() => handleAnswer(q.id, 'negative')}
+                        style={{
+                          backgroundColor: examResults[q.id] === 'negative' ? '#f44336' : '',
+                          color: examResults[q.id] === 'negative' ? 'white' : '',
+                          transform: examResults[q.id] === 'negative' ? 'scale(1.05)' : 'scale(1)',
+                          boxShadow: examResults[q.id] === 'negative' ? '0 4px 8px rgba(244, 67, 54, 0.3)' : ''
+                        }}
                       >
                         😢 Negative
                       </button>
                       <button
-                        className={`magical-button ${examResults[q.id] === 'neutral' ? 'active' : ''}`}
+                        className={`magical-button ${examResults[q.id] === 'neutral' ? 'selected' : ''}`}
                         onClick={() => handleAnswer(q.id, 'neutral')}
+                        style={{
+                          backgroundColor: examResults[q.id] === 'neutral' ? '#9E9E9E' : '',
+                          color: examResults[q.id] === 'neutral' ? 'white' : '',
+                          transform: examResults[q.id] === 'neutral' ? 'scale(1.05)' : 'scale(1)',
+                          boxShadow: examResults[q.id] === 'neutral' ? '0 4px 8px rgba(158, 158, 158, 0.3)' : ''
+                        }}
                       >
                         😐 Neutral
                       </button>
@@ -88,11 +121,31 @@ const FinalExam = ({ addScore }) => {
               </div>
             </div>
             <div style={{ textAlign: 'center' }}>
-              <button className="magical-button" onClick={submitExam}>Submit Final Exam!</button>
+              <p style={{ marginBottom: '15px', color: allQuestionsAnswered ? 'green' : 'orange' }}>
+                Questions answered: {Object.keys(examResults).length}/{examQuestions.length}
+              </p>
+              <button 
+                className="magical-button" 
+                onClick={submitExam}
+                disabled={!allQuestionsAnswered}
+                style={{
+                  opacity: allQuestionsAnswered ? 1 : 0.6,
+                  cursor: allQuestionsAnswered ? 'pointer' : 'not-allowed'
+                }}
+              >
+                ✨ Submit Final Exam!
+              </button>
             </div>
           </div>
         ) : (
-          <Certificate /> // Render certificate component on exam submission
+          <div>
+            <Certificate studentName={studentName} />
+            <div style={{ textAlign: 'center', marginTop: '20px' }}>
+              <button className="magical-button" onClick={resetExam}>
+                🔄 Take Exam Again
+              </button>
+            </div>
+          </div>
         )}
       </div>
     </section>

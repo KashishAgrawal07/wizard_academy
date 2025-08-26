@@ -21,7 +21,7 @@ const CrystalBall = ({ addScore }) => {
     setAnalysisResult(null);
 
     try {
-      const response = await fetch('http://127.0.0.1:5000/analyze_sentiment', {
+      const response = await fetch('/api/analyze_sentiment', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -64,7 +64,7 @@ const CrystalBall = ({ addScore }) => {
   };
 
   return (
-    <section id="class3" className="content-section">
+    <section id="class3" className="content-section active">
       <h2 className="section-title">🔮 Crystal Ball Predictions</h2>
       <div className="game-area">
         <div style={{ textAlign: 'center' }}>

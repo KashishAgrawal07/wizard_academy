@@ -24,13 +24,18 @@ const PotionBrewing = ({ addScore }) => {
   };
 
   const brewPotion = () => {
+    if (selectedIngredients.length === 0) {
+      setPotionStatus("Please add some ingredients first!");
+      return;
+    }
+
     const positiveCount = selectedIngredients.filter(ing => ing.type === 'positive').length;
     const negativeCount = selectedIngredients.filter(ing => ing.type === 'negative').length;
 
     if (positiveCount > negativeCount) {
       setPotionLiquid(potionPositiveImage);
       setPotionStatus("It's a Positive Potion! A perfect brew!");
-      addScore(50); // Add points for correct brewing
+      addScore(50);
     } else if (negativeCount > positiveCount) {
       setPotionLiquid(potionNegativeImage);
       setPotionStatus("It's a Negative Potion! Handle with care!");
@@ -47,25 +52,51 @@ const PotionBrewing = ({ addScore }) => {
     setPotionStatus("Select ingredients to begin brewing...");
   };
 
+  const getIngredientCount = (ingredientName) => {
+    return selectedIngredients.filter(ing => ing.name === ingredientName).length;
+  };
+
   return (
     <div className="content-section active">
       <h2 className="section-title">🧪 Emotion Potion Brewing</h2>
       <div className="game-area">
         <div className="cauldron-container">
-          <img src={cauldronImage} alt="Cauldron" className="cauldron-image floating" />
+          <img 
+            src={cauldronImage} 
+            alt="Cauldron" 
+            className="cauldron-image floating" 
+            style={{
+              mixBlendMode: 'multiply',
+              filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))'
+            }}
+          />
           <img src={potionLiquid} alt="Potion Liquid" className="cauldron-image-2" />
           <p id="cauldronStatus">{potionStatus}</p>
         </div>
         <div className="ingredient-container">
-          {ingredientsList.map((ing, index) => (
-            <button
-              key={index}
-              className="ingredient"
-              onClick={() => handleAddIngredient(ing)}
-            >
-              {ing.name}
-            </button>
-          ))}
+          {ingredientsList.map((ing, index) => {
+            const count = getIngredientCount(ing.name);
+            return (
+              <button
+                key={index}
+                className={`ingredient ${count > 0 ? 'selected' : ''}`}
+                onClick={() => handleAddIngredient(ing)}
+                style={{
+                  opacity: count > 0 ? 0.7 : 1,
+                  transform: count > 0 ? 'scale(0.95)' : 'scale(1)',
+                  border: count > 0 ? '2px solid #4CAF50' : '2px solid transparent',
+                  backgroundColor: count > 0 ? '#e8f5e8' : ''
+                }}
+              >
+                {ing.name} {count > 0 && `(${count})`}
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ textAlign: 'center', marginTop: '20px' }}>
+          <div style={{ marginBottom: '15px', fontSize: '1.1rem' }}>
+            <strong>Selected Ingredients:</strong> {selectedIngredients.length > 0 ? selectedIngredients.map(ing => ing.name).join(', ') : 'None'}
+          </div>
         </div>
         <div style={{ textAlign: 'center' }}>
           <button className="magical-button" onClick={brewPotion}>🌟 Brew Magic Potion!</button>
